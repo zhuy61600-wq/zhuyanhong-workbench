@@ -15,6 +15,7 @@ const app = createApp({
         { id: 'inspiration', label: '选品灵感', icon: 'lightbulb' },
         { id: 'hotreport', label: '爆款日报', icon: 'flame' },
         { id: 'video', label: '视频参考', icon: 'video' },
+        { id: 'ai', label: 'AI助手', icon: 'bot' },
         { id: 'weekly', label: '周汇总', icon: 'calendar-range' },
         { id: 'review', label: '内容复盘', icon: 'message-square-text' },
         { id: 'memo', label: '备忘录', icon: 'sticky-note' },
@@ -62,6 +63,7 @@ app.component('daily-plan', DailyPlan);
 app.component('product-inspiration', ProductInspiration);
 app.component('hot-video-report', HotVideoReport);
 app.component('video-reference', VideoReference);
+app.component('ai-assistant', AIAssistant);
 app.component('weekly-summary', WeeklySummary);
 app.component('content-review', ContentReview);
 app.component('memo-view', MemoView);

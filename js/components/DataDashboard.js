@@ -80,7 +80,7 @@ const DataDashboard = {
     async fetchData() {
       this.loading = true;
       try {
-        const res = await fetch('https://uapis.cn/api/v1/misc/hotboard?type=douyin');
+        const res = await fetch('/api/hotboard');
         const data = await res.json();
         if (data.list) {
           const now = new Date();

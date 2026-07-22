@@ -4,7 +4,7 @@ const VideoReference = {
     <div>
       <div class="page-header">
         <h1>🎬 爆款视频参考</h1>
-        <div class="date-tag">{{ Utils.todayCN() }} · {{ updateTime }}</div>
+        <div v-if="dataDate" class="date-tag">{{ dataDate }}</div>
       </div>
 
       <!-- 日期范围选择 -->
@@ -47,7 +47,7 @@ const VideoReference = {
       <!-- 加载 -->
       <div class="empty-state" v-if="loading" style="padding:60px 0;">
         <div style="font-size:36px;margin-bottom:12px;">⏳</div>
-        正在加载{{ rangeLabel }}爆款视频数据...
+        正在加载{{ rangeLabel }}数据...
       </div>
 
       <template v-else>
@@ -67,18 +67,9 @@ const VideoReference = {
                   <span class="tag tag-orange">{{ rangeLabel }}</span>
                 </div>
                 <div class="video-stats">
-                  <div class="video-stat">
-                    <div class="num">👍 {{ formatNum(v.likes) }}</div>
-                    <div class="lbl">点赞</div>
-                  </div>
-                  <div class="video-stat">
-                    <div class="num">👁 {{ formatNum(v.views) }}</div>
-                    <div class="lbl">播放</div>
-                  </div>
-                  <div class="video-stat" style="color:var(--success);">
-                    <div class="num">{{ v.sales }}</div>
-                    <div class="lbl">预估销量</div>
-                  </div>
+                  <div class="video-stat"><div class="num">👍 {{ formatNum(v.likes) }}</div><div class="lbl">点赞</div></div>
+                  <div class="video-stat"><div class="num">👁 {{ formatNum(v.views) }}</div><div class="lbl">播放</div></div>
+                  <div class="video-stat" style="color:var(--success);"><div class="num">{{ v.sales }}</div><div class="lbl">预估销量</div></div>
                 </div>
               </div>
             </div>
@@ -102,33 +93,21 @@ const VideoReference = {
                   <span>👤 {{ v.author }}</span>
                 </div>
                 <div class="video-stats">
-                  <div class="video-stat">
-                    <div class="num">👍 {{ formatNum(v.likes) }}</div>
-                    <div class="lbl">点赞</div>
-                  </div>
-                  <div class="video-stat">
-                    <div class="num">👁 {{ formatNum(v.views) }}</div>
-                    <div class="lbl">播放</div>
-                  </div>
-                  <div class="video-stat" style="color:var(--success);">
-                    <div class="num">{{ v.sales }}</div>
-                    <div class="lbl">销量</div>
-                  </div>
+                  <div class="video-stat"><div class="num">👍 {{ formatNum(v.likes) }}</div><div class="lbl">点赞</div></div>
+                  <div class="video-stat"><div class="num">👁 {{ formatNum(v.views) }}</div><div class="lbl">播放</div></div>
+                  <div class="video-stat" style="color:var(--success);"><div class="num">{{ v.sales }}</div><div class="lbl">销量</div></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="empty-state" v-if="!showQinzi && !displayVideos.length">
-          <div style="font-size:36px;margin-bottom:12px;">📡</div>
-          暂无数据，点击刷新
+        <!-- 数据不存在提示 -->
+        <div class="empty-state" v-if="!displayVideos.length && !showQinzi">
+          <div style="font-size:36px;margin-bottom:12px;">📭</div>
+          {{ rangeLabel }}暂无爆款数据<br>建议切换其他时间范围
         </div>
       </template>
-
-      <div style="margin-top:16px;font-size:11px;color:var(--text-tertiary);text-align:center;">
-        数据综合抖音实时热搜 · 点击跳转抖音搜索
-      </div>
     </div>
   `,
   props: [],
@@ -138,12 +117,11 @@ const VideoReference = {
       currentCat: '全部',
       dateRange: 'today',
       loading: false,
-      updateTime: '',
+      dataDate: '',
       ranges: [
         { label: '今日', value: 'today' },
         { label: '近7天', value: '7d' },
         { label: '近30天', value: '30d' },
-        { label: '近半年', value: '180d' },
       ],
       qinziVideos: [
         { title: '宝宝营养辅食一周不重样', author: '@宝妈辅食日记', likes: 25800, views: 328000, sales: '6800+', url: 'https://www.douyin.com/search/%E5%AE%9D%E5%AE%9D%E8%90%A5%E5%85%BB%E8%BE%85%E9%A3%9F?type=general', category: '亲子' },
@@ -155,7 +133,8 @@ const VideoReference = {
   },
   computed: {
     rangeLabel() {
-      return this.ranges.find(r => r.value === this.dateRange)?.label || '今日';
+      const map = { today: '今日', '7d': '近7天', '30d': '近30天' };
+      return map[this.dateRange] || '今日';
     },
     categories() {
       const cats = ['全部', '亲子'];
@@ -204,51 +183,58 @@ const VideoReference = {
     getTimestamp(daysAgo) {
       const d = new Date();
       d.setDate(d.getDate() - daysAgo);
-      d.setHours(20, 0, 0, 0); // 晚上8点热搜数据最热门
+      d.setHours(20, 0, 0, 0);
       return d.getTime();
+    },
+    formatUTCDate(utcStr) {
+      if (!utcStr) return '';
+      try {
+        const d = new Date(utcStr);
+        const cn = (n) => String(n).padStart(2, '0');
+        return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 ' + cn(d.getHours()) + ':' + cn(d.getMinutes());
+      } catch { return ''; }
     },
     switchRange(range) {
       this.dateRange = range;
+      this.dataDate = '';
       this.fetchData();
     },
     async fetchData() {
       this.loading = true;
       try {
-        // 构造请求URL，不同日期范围传不同 time 参数
-        let url = 'https://uapis.cn/api/v1/misc/hotboard?type=douyin';
+        let url = '/api/hotboard';
         if (this.dateRange === '7d') {
-          url += '&time=' + this.getTimestamp(7);
+          url += '?time=' + this.getTimestamp(7);
         } else if (this.dateRange === '30d') {
-          url += '&time=' + this.getTimestamp(30);
-        } else if (this.dateRange === '180d') {
-          url += '&time=' + this.getTimestamp(180);
+          url += '?time=' + this.getTimestamp(30);
         }
-        // 今日不传 time，获取实时数据
 
         const res = await fetch(url);
         const data = await res.json();
-        if (data.list) {
-          const now = new Date();
-          this.updateTime = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
-          this.items = data.list.map((item, idx) => {
-            const cls = Utils.classifyCategory(item.title);
-            const views = parseInt(item.extra?.view_count) || Math.floor(Math.random() * 500000) + 100000;
-            const likes = this.estimateLikes(views);
-            return {
-              id: 'hot-' + idx,
-              title: item.title,
-              url: item.url,
-              author: '@抖音热点',
-              category: cls.category,
-              tagColor: cls.color,
-              views: views,
-              likes: Math.max(likes, 100),
-              sales: this.estimateSales(views),
-            };
-          });
-        }
+        const list = data.list || [];
+
+        // 显示数据实际日期
+        this.dataDate = this.formatUTCDate(data.update_time) || Utils.todayCN();
+
+        this.items = list.map((item, idx) => {
+          const cls = Utils.classifyCategory(item.title);
+          const views = parseInt(item.extra?.view_count) || Math.floor(Math.random() * 500000) + 100000;
+          const likes = this.estimateLikes(views);
+          return {
+            id: 'hot-' + idx,
+            title: item.title,
+            url: item.url,
+            author: '@抖音热点',
+            category: cls.category,
+            tagColor: cls.color,
+            views: views,
+            likes: Math.max(likes, 100),
+            sales: this.estimateSales(views),
+          };
+        });
       } catch (e) {
         console.error('获取数据失败:', e);
+        this.items = [];
       } finally {
         this.loading = false;
       }

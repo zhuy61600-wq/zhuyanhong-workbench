@@ -1,5 +1,5 @@
-// Service Worker v2 - 离线缓存（自动清理旧缓存）
-const CACHE = 'zyh-workbench-v2';
+// Service Worker v3 - 离线缓存（自动清理旧缓存）
+const CACHE = 'zyh-workbench-v3';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -13,6 +13,7 @@ self.addEventListener('install', e => {
       '/js/components/ProductInspiration.js?v=2',
       '/js/components/HotVideoReport.js?v=2',
       '/js/components/VideoReference.js?v=2',
+      '/js/components/AIAssistant.js?v=2',
       '/js/components/WeeklySummary.js?v=2',
       '/js/components/ContentReview.js?v=2',
       '/js/components/MemoView.js?v=2',

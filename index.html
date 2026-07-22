@@ -47,6 +47,7 @@
         <product-inspiration v-else-if="currentView==='inspiration'"></product-inspiration>
         <hot-video-report v-else-if="currentView==='hotreport'"></hot-video-report>
         <video-reference v-else-if="currentView==='video'"></video-reference>
+        <ai-assistant v-else-if="currentView==='ai'"></ai-assistant>
         <weekly-summary v-else-if="currentView==='weekly'"></weekly-summary>
         <content-review v-else-if="currentView==='review'" :notes="reviewNotes" @add="addReview" @delete="deleteReview"></content-review>
         <memo-view v-else-if="currentView==='memo'" :notes="memos" @add="addMemo" @delete="deleteMemo"></memo-view>
@@ -61,6 +62,7 @@
   <script src="js/components/ProductInspiration.js?v=2"></script>
   <script src="js/components/HotVideoReport.js?v=2"></script>
   <script src="js/components/VideoReference.js?v=2"></script>
+  <script src="js/components/AIAssistant.js?v=2"></script>
   <script src="js/components/WeeklySummary.js?v=2"></script>
   <script src="js/components/ContentReview.js?v=2"></script>
   <script src="js/components/MemoView.js?v=2"></script>
