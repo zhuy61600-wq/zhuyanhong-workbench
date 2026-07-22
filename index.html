@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>朱炎洪工作台</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="朱炎洪工作台">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%233b5a3b'/%3E%3Ctext x='96' y='128' font-size='100' text-anchor='middle' fill='white' font-family='sans-serif'%3E朱%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="lib/vue.global.prod.js"></script>
+  <script src="lib/chart.umd.min.js"></script>
+  <script src="lib/lucide.js"></script>
+  <style>body{opacity:0;}</style>
+</head>
+<body>
+  <div id="app">
+    <div class="app-layout">
+      <!-- 侧边栏 -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="user-avatar">朱</div>
+          <div class="user-name">朱炎洪<br>工作台</div>
+        </div>
+        <nav class="sidebar-nav">
+          <button v-for="item in navItems" :key="item.id"
+            class="nav-pill"
+            :class="{ active: currentView === item.id }"
+            @click="currentView = item.id">
+            <div class="nav-icon"><i :data-lucide="item.icon"></i></div>
+            <span class="nav-label">{{ item.label }}</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="nav-pill" @click="toggleTheme">
+            <div class="nav-icon"><i :data-lucide="theme === 'light' ? 'moon' : 'sun'"></i></div>
+            <span class="nav-label">{{ theme === 'light' ? '深色' : '浅色' }}</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 主内容 -->
+      <main class="main-content">
+        <daily-plan v-if="currentView==='daily'" :tasks="tasks" @add="addTask" @toggle="toggleTask" @delete="deleteTask"></daily-plan>
+        <product-inspiration v-else-if="currentView==='inspiration'"></product-inspiration>
+        <hot-video-report v-else-if="currentView==='hotreport'"></hot-video-report>
+        <video-reference v-else-if="currentView==='video'"></video-reference>
+        <weekly-summary v-else-if="currentView==='weekly'"></weekly-summary>
+        <content-review v-else-if="currentView==='review'" :notes="reviewNotes" @add="addReview" @delete="deleteReview"></content-review>
+        <memo-view v-else-if="currentView==='memo'" :notes="memos" @add="addMemo" @delete="deleteMemo"></memo-view>
+        <data-dashboard v-else-if="currentView==='dashboard'" :tasks="tasks"></data-dashboard>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/components/DailyPlan.js?v=2"></script>
+  <script src="js/components/ProductInspiration.js?v=2"></script>
+  <script src="js/components/HotVideoReport.js?v=2"></script>
+  <script src="js/components/VideoReference.js?v=2"></script>
+  <script src="js/components/WeeklySummary.js?v=2"></script>
+  <script src="js/components/ContentReview.js?v=2"></script>
+  <script src="js/components/MemoView.js?v=2"></script>
+  <script src="js/components/DataDashboard.js?v=2"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
