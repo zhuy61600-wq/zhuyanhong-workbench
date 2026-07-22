@@ -1,5 +1,5 @@
-// Service Worker v3 - 离线缓存（自动清理旧缓存）
-const CACHE = 'zyh-workbench-v3';
+// Service Worker v4 - 离线缓存（自动清理旧缓存）
+const CACHE = 'zyh-workbench-v4';
 
 self.addEventListener('install', e => {
   self.skipWaiting();

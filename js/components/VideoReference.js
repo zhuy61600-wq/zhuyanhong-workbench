@@ -202,11 +202,11 @@ const VideoReference = {
     async fetchData() {
       this.loading = true;
       try {
-        let url = '/api/hotboard';
+        let url = 'https://uapis.cn/api/v1/misc/hotboard?type=douyin';
         if (this.dateRange === '7d') {
-          url += '?time=' + this.getTimestamp(7);
+          url += '&time=' + this.getTimestamp(7);
         } else if (this.dateRange === '30d') {
-          url += '?time=' + this.getTimestamp(30);
+          url += '&time=' + this.getTimestamp(30);
         }
 
         const res = await fetch(url);

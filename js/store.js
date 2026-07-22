@@ -33,4 +33,20 @@ const Store = {
   // 主题
   getTheme() { return this._get('theme') ?? 'light'; },
   saveTheme(t) { this._set('theme', t); },
+
+  // AI 聊天记录
+  getAiMessages() { return this._get('ai_messages') ?? []; },
+  saveAiMessages(t) { this._set('ai_messages', t); },
+  addAiMessage(msg) {
+    const t = this.getAiMessages();
+    t.push(msg);
+    if (t.length > 100) t.splice(0, t.length - 100);
+    this.saveAiMessages(t);
+    return t;
+  },
+  clearAiMessages() { this._set('ai_messages', []); return []; },
+
+  // AI 设置
+  getAiSettings() { return this._get('ai_settings') ?? { apiKey: '', model: 'deepseek-chat' }; },
+  saveAiSettings(s) { this._set('ai_settings', s); },
 };
