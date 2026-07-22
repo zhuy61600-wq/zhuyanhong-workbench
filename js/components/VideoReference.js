@@ -215,13 +215,13 @@ const VideoReference = {
       this.loading = true;
       try {
         // 构造请求URL，不同日期范围传不同 time 参数
-        let url = '/api/hotboard';
+        let url = 'https://uapis.cn/api/v1/misc/hotboard?type=douyin';
         if (this.dateRange === '7d') {
-          url += '?time=' + this.getTimestamp(7);
+          url += '&time=' + this.getTimestamp(7);
         } else if (this.dateRange === '30d') {
-          url += '?time=' + this.getTimestamp(30);
+          url += '&time=' + this.getTimestamp(30);
         } else if (this.dateRange === '180d') {
-          url += '?time=' + this.getTimestamp(180);
+          url += '&time=' + this.getTimestamp(180);
         }
         // 今日不传 time，获取实时数据
 
